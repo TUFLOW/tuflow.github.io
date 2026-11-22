@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -61,7 +61,27 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 1em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -76,18 +96,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="./manuals-shared/images/TUFLOW.ico" rel="icon">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-a05edeb22857246f78be566029559b2a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-a05edeb22857246f78be566029559b2a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-a05edeb22857246f78be566029559b2a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-25e73b971e6df259c6257aab5e675b16.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-25e73b971e6df259c6257aab5e675b16.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-25e73b971e6df259c6257aab5e675b16.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f81dba0ce6da1b510b6773a9417a2621.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-ea94015a310cf19a1d0a98706902972b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-f81dba0ce6da1b510b6773a9417a2621.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0420bb2f49ab2b771c86a6fd433278b2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-c2c6add4e795e55cab39e3829e57f7a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-0420bb2f49ab2b771c86a6fd433278b2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -213,6 +234,106 @@ window.addEventListener("load", function () {
 
 </script>
 
+<script>
+
+// Fixes links to headings that have been renamed/removed since the link was created.
+
+// Looks up the current URL fragment in section-redirects.json - each entry is
+
+// ["new-id", "notes"] (new id may be "page.html#new-id" for ids that moved to a
+
+// different page, or "REMOVED" for ids with no replacement) - and corrects the URL.
+
+(function () {
+
+  function currentHash() {
+
+    return window.location.hash ? window.location.hash.slice(1) : "";
+
+  }
+
+
+
+  async function resolveAnchor() {
+
+    const hash = currentHash();
+
+    if (!hash || document.getElementById(hash)) return;
+
+
+
+    let map;
+
+    try {
+
+      const res = await fetch("section-redirects.json");
+
+      if (!res.ok) return;
+
+      map = await res.json();
+
+    } catch (e) {
+
+      return;
+
+    }
+
+
+
+    let target = hash;
+
+    const seen = new Set();
+
+    while (map[target] && !seen.has(target)) {
+
+      seen.add(target);
+
+      target = map[target];
+
+    }
+
+    if (target === hash) return;
+
+
+
+    const [targetPage, targetId] = target.includes("#") ? target.split("#") : [null, target];
+
+
+
+    if (targetPage) {
+
+      window.location.replace(targetPage + "#" + targetId);
+
+      return;
+
+    }
+
+
+
+    history.replaceState(null, "", window.location.pathname + window.location.search + "#" + targetId);
+
+    const el = document.getElementById(targetId);
+
+    if (el) el.scrollIntoView();
+
+  }
+
+
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener("DOMContentLoaded", resolveAnchor);
+
+  } else {
+
+    resolveAnchor();
+
+  }
+
+})();
+
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
 
@@ -252,7 +373,7 @@ window.Quarto = {
 
 </head>
 
-<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -275,6 +396,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -304,13 +426,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -405,6 +533,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -414,6 +543,7 @@ window.Quarto = {
         return;
       const alternate = e.matches
       toggleColorMode(alternate);
+      refreshSafariScrollbar();
       localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
       toggleGiscusIfUsed(alternate, darkModeDefault);
     });
@@ -427,7 +557,7 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="./index.html" class="navbar-brand navbar-brand-logo">
@@ -438,7 +568,7 @@ window.Quarto = {
     <span class="navbar-title">TUFLOW CATCH User Manual 2026.0</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -451,7 +581,7 @@ window.Quarto = {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools tools-wide">
     <a href="./TUFLOW-CATCH-User-Manual-2026.0.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -460,13 +590,13 @@ window.Quarto = {
 </div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-Simulation-Construction.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Simulation construction</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-Simulation-Construction.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Simulation construction</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -477,7 +607,7 @@ window.Quarto = {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
         <div class="mt-2 flex-shrink-0 align-items-center">
         <div class="sidebar-search">
         <div id="quarto-search" class="" title="Search"></div>
@@ -533,15 +663,18 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Outputs</span></span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./99-References.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Appendices</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./80-AppendicesACommands.html" class="sidebar-item-text sidebar-link">
@@ -574,7 +707,7 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
@@ -637,7 +770,7 @@ window.Quarto = {
 </nav>
     </div>
 <!-- main -->
-<main class="content column-body" id="quarto-document-content">
+<main class="content column-body" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -835,7 +968,7 @@ Figure&nbsp;4.3: Opening one text file from the relative path in an already open
 <p><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-CSVwrite">CSV Write Frequency Day</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-CSVwrite"><span class="math inline">\(dT_{csv}\)</span></a></span></p>
 </div>
 <p>An example block of these global commands that together configure a TUFLOW CATCH simulation (with clarifying section headers as comments) is:</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Example Global Commands block">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -995,7 +1128,7 @@ Figure&nbsp;4.3: Opening one text file from the relative path in an already open
 <li>Whilst events and scenarios can be manually defined and referenced (see above), dynamic assignment of same (using tilda notation in filenames etc.) is not yet supported. Each event or scenario will need a new TUFLOW CATCH control file</li>
 </ul>
 <p>An example block of these Catchment Hydraulic Model block commands that together configure a TUFLOW HPC simulation within TUFLOW CATCH (with clarifying section headers as comments) is:</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Example Catchment Hydraulic Model block">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -1149,177 +1282,119 @@ temperature_davg,temperature_2021.csv,TUFLOW_Time,Airtemp,,,,,</code></pre>
 <li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-dThresh">Depth Threshold</a></span>: the minimum water depth in a cell required to activate release from the dry store (m)</li>
 <li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposVel">Deposition Velocity</a></span>: the velocity at which pollutant in the wet store settles. Used to calculate the mass of pollutant transferred back from the wet to dry store in a model timestep, according to <a href="03-Process-Descriptions.html#eq-wo-sett" class="quarto-xref">Equation&nbsp;<span>3.2</span></a> (m/day)</li>
 </ul>
-<p>An example for dissolved organic carbon might be:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>WQ_DOC_MG_L, <span class="kw">Method </span><span class="op">==</span> Washoff1, <span class="kw">Rate </span><span class="op">==</span> 21.446, <span class="kw">Limit </span><span class="op">==</span> 21.446, <span class="kw">Time Constant </span><span class="op">==</span> 3600, <span class="kw">Rain Threshold </span><span class="op">==</span> 1.0, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.020, <span class="kw">Deposition Velocity </span><span class="op">==</span> 0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="sec-SCTCCPollExpSS-5" class="level5" data-number="4.5.3.3.2">
-<h5 data-number="4.5.3.3.2" class="anchored" data-anchor-id="sec-SCTCCPollExpSS-5"><span class="header-section-number">4.5.3.3.2</span> Shear stress</h5>
-<p>Set the model and parameters for the shear stress model (see <a href="03-Process-Descriptions.html#sec-ProcessDescriptionsSS-3" class="quarto-xref"><span>Section 3.2.3.2</span></a>). All parameters are mandatory:</p>
-<div class="scrollable-block">
-<p><span class="tblk">&lt;name&gt;,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Method">Method</a></span> <span class="teq">==</span> <span class="tblk"><a href="#ProcessDescriptionsSS-3">Shear1</a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-AccR">Rate</a></span> <span class="teq">==</span> <span class="tblk">&lt;not used&gt;,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Limit">Limit</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-Lshr"><span class="math inline">\(L_{shr}\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-dThresh">Depth Threshold</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-dThresh"><span class="math inline">\(d\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposThresh">Deposition Stress</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-DeposThresh"><span class="math inline">\(\tau_{cd}\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-ErosThresh">Erosion Stress</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-ErosThresh"><span class="math inline">\(\tau_{ce}\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposVel">Deposition Velocity</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-DeposVel">w_s</a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Er">Erosion Rate</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-Er"><span class="math inline">\(E_r\)</span></a></span></p>
-</div>
-<p>The <span class="tblk">&lt;name&gt;</span> field must correspond to a name designated by TUFLOW FV. The parameters are:</p>
+<p>An example for total suspended solids (TSS) might be:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>TSS, <span class="kw">Method </span><span class="op">==</span> Washoff1, <span class="kw">Rate </span><span class="op">==</span> 8000, <span class="kw">Limit </span><span class="op">==</span> 307, <span class="kw">Time Constant </span><span class="op">==</span> 900, <span class="kw">Rain Threshold </span><span class="op">==</span> 0.1, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.0075, <span class="kw">Deposition Velocity </span><span class="op">==</span> 0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+<p><strong>Parameter Guidance</strong></p>
+<p>Guidance for each of the parameters required for the accumulation and washoff pollutant export method is provided below. Users are encouraged to undertake their own reviews and specifications of pollutant accumulation and erosion rates, and associated TUFLOW CATCH configurations. As such, this guidance is not to be seen as endorsed or recommended by TUFLOW, but are provided for information only.</p>
 <ul>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Method">Method</a></span>: keyword ‘Shear1’ that activates the shear stress model</li>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-AccR">Rate</a></span>: not used, but listed for consistency</li>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Limit">Limit</a></span>: the maximum erosion or deposition that can occur in a cell. Always a positive number (kg/ha)</li>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-dThresh">Depth Threshold</a></span>: the minimum water depth in a cell required to activate release from the dry store (m)</li>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposThresh">Deposition Stress</a></span>: the maximum shear stress for which deposition can occur. Shear stresses below this limit will allow for deposition to occur, according to <a href="03-Process-Descriptions.html#eq-krone-dp" class="quarto-xref">Equation&nbsp;<span>3.4</span></a>. Should always be less than the specified erosionStress (N/m<span class="math inline">\(^2\)</span>)</li>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-ErosThresh">Erosion Stress</a></span>: the minimum shear stress for which erosion can occur. Shear stresses above this limit will allow for erosion to occur, according to <a href="03-Process-Descriptions.html#eq-mehta-er" class="quarto-xref">Equation&nbsp;<span>3.3</span></a>. Should always be greater than the specified depositionStress (N/m<span class="math inline">\(^2\)</span>)</li>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposVel">Deposition Velocity</a></span>: the velocity at which pollutant in the wet store settles. Used to calculate the mass of pollutant transferred back from the wet to dry store in a model timestep, according to <a href="03-Process-Descriptions.html#eq-krone-dp" class="quarto-xref">Equation&nbsp;<span>3.4</span></a> (m/day)</li>
-<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Er">Erosion Rate</a></span>: The maximum rate of erosion of pollutant from the dry store, if erosion conditions are met, according to <a href="03-Process-Descriptions.html#eq-mehta-er" class="quarto-xref">Equation&nbsp;<span>3.3</span></a> (g/m<span class="math inline">\(^2\)</span>/s)</li>
+<li><p><strong>Rate:</strong> <a href="#tbl-washoff1paramguidance" class="quarto-xref">Table&nbsp;<span>4.1</span></a> provides indicative <span class="tblk">Washoff1</span> accumulation rates for urban impervious and pervious surfaces. These are starting values for situations where no local calibration data is available. They are not a substitute for site-specific calibration where monitoring data exists. The impervious surface TSS (total suspended solids) rate of 8000 kg/ha/yr (2.2 g/m<span class="math inline">\(^2\)</span>/day) is consistent with initial build up of 1-2 g/m<span class="math inline">\(^2\)</span>/day measured on residential road surfaces in South East Queensland (<span class="citation" data-cites="Egodawatta2006">Egodawatta &amp; Goonetilleke (<a href="99-References.html#ref-Egodawatta2006" role="doc-biblioref">2006</a>)</span>). Road surface nutrients are mostly carried on fine solids (<span class="citation" data-cites="Miguntanna2010">Miguntanna et al. (<a href="99-References.html#ref-Miguntanna2010" role="doc-biblioref">2010</a>)</span>). TN (total nitrogen) and TP (total phosphorus) rates are therefore set as proportions of the TSS rate: 1.44% for TN and 0.19% for TP. These proportions reflect typical nutrient-to-solids ratios in urban stormwater from mixed road and roof surfaces (<span class="citation" data-cites="Duncan1999">Duncan (<a href="99-References.html#ref-Duncan1999" role="doc-biblioref">1999</a>)</span>).</p>
+<p>Build up rates depend mainly on surface type, land use and traffic (in the case of roads) rather than climate (<span class="citation" data-cites="Egodawatta2006">Egodawatta &amp; Goonetilleke (<a href="99-References.html#ref-Egodawatta2006" role="doc-biblioref">2006</a>)</span>). The same parameters may therefore be applied across climatic regions, with climate represented explicitly through rainfall and evapotranspiration.</p>
+<p>Reported urban stormwater concentrations (that are generated from build up rates) vary approximately two-fold between Australian locations (<span class="citation" data-cites="Drapper2022">Drapper et al. (<a href="99-References.html#ref-Drapper2022" role="doc-biblioref">2022</a>)</span>), and users should calibrate where local data allows.</p></li>
 </ul>
-<p>An example for suspended sediment might be:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>SED_TSS, <span class="kw">Method </span><span class="op">==</span> Shear1, <span class="kw">Rate </span><span class="op">==</span> 0.0, <span class="kw">Limit </span><span class="op">==</span> 1000.0, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.02, <span class="kw">Deposition Stress </span><span class="op">==</span> 0.01, <span class="kw">Erosion Stress </span><span class="op">==</span> 0.5, <span class="kw">Deposition Velocity </span><span class="op">==</span> 1.0, <span class="kw">Erosion Rate </span><span class="op">==</span> 0.002</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>An example for a complete material block might be:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">Material </span><span class="op">==</span> 1, 4</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    SED_TSS, <span class="kw">Method </span><span class="op">==</span> Shear1, <span class="kw">Rate </span><span class="op">==</span> 0.0, <span class="kw">Limit </span><span class="op">==</span> 1000.0, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.02, <span class="kw">Deposition Stress </span><span class="op">==</span> 0.01, <span class="kw">Erosion Stress </span><span class="op">==</span> 0.5, <span class="kw">Deposition Velocity </span><span class="op">==</span> 1.0, <span class="kw">Erosion Rate </span><span class="op">==</span> 0.001</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    WQ_DOC_MG_L, <span class="kw">Method </span><span class="op">==</span> Washoff1, <span class="kw">Rate </span><span class="op">==</span> 21.446, <span class="kw">Limit </span><span class="op">==</span> 21.446, <span class="kw">Time Constant </span><span class="op">==</span> 3600, <span class="kw">Rain Threshold </span><span class="op">==</span> 1.0, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.020, <span class="kw">Deposition Velocity </span><span class="op">==</span> 0.0</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="kw">End Material</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="sec-SCTCCPollExpUnits-5" class="level5" data-number="4.5.3.3.3">
-<h5 data-number="4.5.3.3.3" class="anchored" data-anchor-id="sec-SCTCCPollExpUnits-5"><span class="header-section-number">4.5.3.3.3</span> Units</h5>
-<p>TUFLOW CATCH has been configured to allow for the concurrent simulation of several unit systems, with different unit systems deployed for different pollutants. This is by design and reflects the diversity of commonly accepted unit systems across the water quality modelling discipline. For example, concentrations of nutrients are typically (but not always) thought of in units of mg/L, whilst those of phytoplankton are typically referred to in <span class="math inline">\(\mu\)</span>g/L. TUFLOW CATCH accounts for this variation in unit systems and offers complete flexibility in this regard. The available unit systems are:</p>
-<ul>
-<li>mg/L (the most commonly used and TUFLOW CATCH default)</li>
-<li>g/L</li>
-<li><span class="math inline">\(\mu\)</span>g/L, and</li>
-<li>CFU/100mL</li>
-</ul>
-<p><strong>Start: Experimental feature subject to change</strong></p>
-<p>The way in which a unit system is selected for a given constituent is simply by setting the correct units of the accumulation rate or erosion rate. TUFLOW CATCH does not need to be instructed explicitly as to the units it is being configured to simulate (except in the case of interventions, see <a href="#sec-SCTCCIntervUnits-5" class="quarto-xref"><span>Section 4.5.3.5.3</span></a>). Rather, it is a responsibility of the user to set the correct accumulation or erosion rate units per pollutant (different units can be used for different exported pollutants) to ensure that TUFLOW CATCH produces the corresponding and expected:</p>
-<ul>
-<li>Advected surface and subsurface quantities:
-<ul>
-<li>Concentrations in map outputs (<a href="06-Outputs.html#sec-OutputsPExF-4" class="quarto-xref"><span>Section 6.2.2.2</span></a> and <a href="06-Outputs.html#sec-OutputsIntF-4" class="quarto-xref"><span>Section 6.2.3.2</span></a>)</li>
-<li>Concentrations in downstream <span class="tcmd"><a href="82-AppendicesCOutputs.html#sec-AppOutputsOtherFV">TUFLOW FV Inflow Boundary Condition</a></span> files</li>
-<li>Concentrations in <span class="tcmd"><a href="82-AppendicesCOutputs.html#sec-AppOutputsOtherMB">Mass Balance</a></span> output files</li>
-<li>Masses in <span class="tcmd"><a href="82-AppendicesCOutputs.html#sec-AppOutputsOtherRP">Receiving Polygon</a></span> summary files</li>
-</ul></li>
-<li>Dry store quantities
-<ul>
-<li>Dry mass (<a href="82-AppendicesCOutputs.html#sec-AppOutputsDryMass" class="quarto-xref"><span>Section B.3</span></a>)</li>
-<li>Net mass (<a href="82-AppendicesCOutputs.html#sec-AppOutputsNetMass" class="quarto-xref"><span>Section B.4</span></a>)</li>
-</ul></li>
-</ul>
-<p>The above are implicitly linked: the units set for accumulation or erosion rates subsequently set the manner in which the units of the above quantities are to be interpreted. This linkage is presented in <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.1</span></a> and <a href="#tbl-unitsdrystorequan" class="quarto-xref">Table&nbsp;<span>4.2</span></a> for advected and dry store quantities, respectively. The user selected units are in <span class="bmtpink">pink</span> and the units that follow for the various different outputs are in <span class="bmtgreen">green</span>.</p>
-<div class="cell" data-execution_count="2">
-<div id="tbl-unitsadvecquan" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<div class="cell eighty-table" data-execution_count="2">
+<div id="tbl-washoff1paramguidance" class="cell eighty-table quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
 <figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-unitsadvecquan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;4.1: TUFLOW CATCH units systems and linkages - advected quantities
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-washoff1paramguidance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.1: Typical Washoff1 Accumulation Parameters for Urban Surfaces
 </figcaption>
-<div aria-describedby="tbl-unitsadvecquan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div aria-describedby="tbl-washoff1paramguidance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="2">
-<div id="rrdzzpurwk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="yxwlezdlqf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
 <style>
-#rrdzzpurwk table {
+#yxwlezdlqf table {
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif;
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
         }
 
-#rrdzzpurwk thead, tbody, tfoot, tr, td, th { border-style: none; }
+#yxwlezdlqf thead, tbody, tfoot, tr, td, th { border-style: none; }
  tr { background-color: transparent; }
-#rrdzzpurwk p { margin: 0; padding: 0; }
- #rrdzzpurwk .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: auto; margin-right: auto; color: #333333; font-size: 16px; font-weight: normal; font-style: normal; background-color: #FFFFFF; width: auto; border-top-style: solid; border-top-width: 2px; border-top-color: #A8A8A8; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #A8A8A8; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; }
- #rrdzzpurwk .gt_caption { padding-top: 4px; padding-bottom: 4px; }
- #rrdzzpurwk .gt_title { color: #333333; font-size: 125%; font-weight: initial; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; border-bottom-color: #FFFFFF; border-bottom-width: 0; }
- #rrdzzpurwk .gt_subtitle { color: #333333; font-size: 85%; font-weight: initial; padding-top: 3px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; border-top-color: #FFFFFF; border-top-width: 0; }
- #rrdzzpurwk .gt_heading { background-color: #FFFFFF; text-align: center; border-bottom-color: #FFFFFF; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
- #rrdzzpurwk .gt_bottom_border { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
- #rrdzzpurwk .gt_col_headings { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
- #rrdzzpurwk .gt_col_heading { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; overflow-x: hidden; }
- #rrdzzpurwk .gt_column_spanner_outer { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
- #rrdzzpurwk .gt_column_spanner_outer:first-child { padding-left: 0; }
- #rrdzzpurwk .gt_column_spanner_outer:last-child { padding-right: 0; }
- #rrdzzpurwk .gt_column_spanner { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; overflow-x: hidden; display: inline-block; width: 100%; }
- #rrdzzpurwk .gt_spanner_row { border-bottom-style: hidden; }
- #rrdzzpurwk .gt_group_heading { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; text-align: left; }
- #rrdzzpurwk .gt_empty_group_heading { padding: 0.5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: middle; }
- #rrdzzpurwk .gt_from_md> :first-child { margin-top: 0; }
- #rrdzzpurwk .gt_from_md> :last-child { margin-bottom: 0; }
- #rrdzzpurwk .gt_row { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; margin: 10px; border-top-style: solid; border-top-width: 1px; border-top-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; overflow-x: hidden; }
- #rrdzzpurwk .gt_stub { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; }
- #rrdzzpurwk .gt_stub_row_group { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; vertical-align: top; }
- #rrdzzpurwk .gt_row_group_first td { border-top-width: 2px; }
- #rrdzzpurwk .gt_row_group_first th { border-top-width: 2px; }
- #rrdzzpurwk .gt_striped { color: #333333; background-color: #F4F4F4; }
- #rrdzzpurwk .gt_table_body { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
- #rrdzzpurwk .gt_grand_summary_row { color: #333333; background-color: #FFFFFF; text-transform: inherit; padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; }
- #rrdzzpurwk .gt_first_grand_summary_row_bottom { border-top-style: double; border-top-width: 6px; border-top-color: #D3D3D3; }
- #rrdzzpurwk .gt_last_grand_summary_row_top { border-bottom-style: double; border-bottom-width: 6px; border-bottom-color: #D3D3D3; }
- #rrdzzpurwk .gt_sourcenotes { color: #333333; background-color: #FFFFFF; border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
- #rrdzzpurwk .gt_sourcenote { font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; text-align: left; }
- #rrdzzpurwk .gt_left { text-align: left; }
- #rrdzzpurwk .gt_center { text-align: center; }
- #rrdzzpurwk .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
- #rrdzzpurwk .gt_font_normal { font-weight: normal; }
- #rrdzzpurwk .gt_font_bold { font-weight: bold; }
- #rrdzzpurwk .gt_font_italic { font-style: italic; }
- #rrdzzpurwk .gt_super { font-size: 65%; }
- #rrdzzpurwk .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
- #rrdzzpurwk .gt_asterisk { font-size: 100%; vertical-align: 0; }
+#yxwlezdlqf p { margin: 0; padding: 0; }
+ #yxwlezdlqf .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: auto; margin-right: auto; color: #333333; font-size: 16px; font-weight: normal; font-style: normal; background-color: #FFFFFF; width: auto; border-top-style: solid; border-top-width: 2px; border-top-color: #A8A8A8; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #A8A8A8; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; }
+ #yxwlezdlqf .gt_caption { padding-top: 4px; padding-bottom: 4px; }
+ #yxwlezdlqf .gt_title { color: #333333; font-size: 125%; font-weight: initial; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; border-bottom-color: #FFFFFF; border-bottom-width: 0; }
+ #yxwlezdlqf .gt_subtitle { color: #333333; font-size: 85%; font-weight: initial; padding-top: 3px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; border-top-color: #FFFFFF; border-top-width: 0; }
+ #yxwlezdlqf .gt_heading { background-color: #FFFFFF; text-align: center; border-bottom-color: #FFFFFF; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #yxwlezdlqf .gt_bottom_border { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #yxwlezdlqf .gt_col_headings { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #yxwlezdlqf .gt_col_heading { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; overflow-x: hidden; }
+ #yxwlezdlqf .gt_column_spanner_outer { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
+ #yxwlezdlqf .gt_column_spanner_outer:first-child { padding-left: 0; }
+ #yxwlezdlqf .gt_column_spanner_outer:last-child { padding-right: 0; }
+ #yxwlezdlqf .gt_column_spanner { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; overflow-x: hidden; display: inline-block; width: 100%; }
+ #yxwlezdlqf .gt_spanner_row { border-bottom-style: hidden; }
+ #yxwlezdlqf .gt_group_heading { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; text-align: left; }
+ #yxwlezdlqf .gt_empty_group_heading { padding: 0.5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: middle; }
+ #yxwlezdlqf .gt_from_md> :first-child { margin-top: 0; }
+ #yxwlezdlqf .gt_from_md> :last-child { margin-bottom: 0; }
+ #yxwlezdlqf .gt_row { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; margin: 10px; border-top-style: solid; border-top-width: 1px; border-top-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; overflow-x: hidden; }
+ #yxwlezdlqf .gt_stub { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; }
+ #yxwlezdlqf .gt_stub_row_group { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; vertical-align: top; }
+ #yxwlezdlqf .gt_row_group_first td { border-top-width: 2px; }
+ #yxwlezdlqf .gt_row_group_first th { border-top-width: 2px; }
+ #yxwlezdlqf .gt_striped { color: #333333; background-color: #F4F4F4; }
+ #yxwlezdlqf .gt_table_body { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #yxwlezdlqf .gt_grand_summary_row { color: #333333; background-color: #FFFFFF; text-transform: inherit; padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; }
+ #yxwlezdlqf .gt_first_grand_summary_row_bottom { border-top-style: double; border-top-width: 6px; border-top-color: #D3D3D3; }
+ #yxwlezdlqf .gt_last_grand_summary_row_top { border-bottom-style: double; border-bottom-width: 6px; border-bottom-color: #D3D3D3; }
+ #yxwlezdlqf .gt_sourcenotes { color: #333333; background-color: #FFFFFF; border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
+ #yxwlezdlqf .gt_sourcenote { font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; text-align: left; }
+ #yxwlezdlqf .gt_left { text-align: left; }
+ #yxwlezdlqf .gt_center { text-align: center; }
+ #yxwlezdlqf .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
+ #yxwlezdlqf .gt_font_normal { font-weight: normal; }
+ #yxwlezdlqf .gt_font_bold { font-weight: bold; }
+ #yxwlezdlqf .gt_font_italic { font-style: italic; }
+ #yxwlezdlqf .gt_super { font-size: 65%; }
+ #yxwlezdlqf .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
+ #yxwlezdlqf .gt_asterisk { font-size: 100%; vertical-align: 0; }
  
 </style>
 
-<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<table class="gt_table cell eighty-table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
 <colgroup>
-<col style="width: 12%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 12%">
-<col style="width: 16%">
-<col style="width: 12%">
-<col style="width: 16%">
+<col style="width: 50%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="gt_col_headings header">
-<th id="Desired-units-system" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Desired units system</th>
-<th id="Accumulation-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Accumulation rate</th>
-<th id="Erosion-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Erosion rate</th>
-<th id="Map-output-concentration" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Map output concentration</th>
-<th id="TUFLOW-FV-BC-concentration" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">TUFLOW FV BC concentration</th>
-<th id="Mass-balance-mass" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Mass balance mass</th>
-<th id="Receiving-polygon-concentration" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Receiving polygon concentration</th>
+<th id="Surface" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Surface</th>
+<th id="Pollutant" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Pollutant</th>
+<th id="Rate-(kg/ha/yr)" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Rate (kg/ha/yr)</th>
 </tr>
 </thead>
 <tbody class="gt_table_body">
 <tr class="odd">
-<td class="gt_row gt_left"><p><span class="math inline">\(\mu\)</span>g/L</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">g/ha/yr</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">mg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen"><span class="math inline">\(\mu\)</span>g/L</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen"><span class="math inline">\(\mu\)</span>g/L</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">mg</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen"><span class="math inline">\(\mu\)</span>g/L</span></p></td>
+<td class="gt_row gt_left"><p>Roads, roofs, buildings</p></td>
+<td class="gt_row gt_left"><p>TSS</p></td>
+<td class="gt_row gt_left"><p>8000.0</p></td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left"><p>mg/L</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">kg/ha/yr</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">g/m<span class="math inline">\(^2\)</span>/s</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">mg/L</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">mg/L</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">g</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">mg/L</span></p></td>
+<td class="gt_row gt_left"></td>
+<td class="gt_row gt_left"><p>TN</p></td>
+<td class="gt_row gt_left"><p>115.0</p></td>
 </tr>
 <tr class="odd">
-<td class="gt_row gt_left"><p>g/L</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">t/ha/yr</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">kg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">g/L</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">g/L</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">kg</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">g/L</span></p></td>
+<td class="gt_row gt_left"></td>
+<td class="gt_row gt_left"><p>TP</p></td>
+<td class="gt_row gt_left"><p>15.0</p></td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left"><p>CFU/100mL</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">CFU/ha/yr/10<span class="math inline">\(^5\)</span></span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">CFU/m<span class="math inline">\(^2\)</span>/s/10<span class="math inline">\(^2\)</span></span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/100mL</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/100mL</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">CFUx10<span class="math inline">\(^3\)</span></span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/100mL</span></p></td>
+<td class="gt_row gt_left"><p>Open space, gardens</p></td>
+<td class="gt_row gt_left"><p>TSS</p></td>
+<td class="gt_row gt_left"><p>1600.0</p></td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left"></td>
+<td class="gt_row gt_left"><p>TN</p></td>
+<td class="gt_row gt_left"><p>23.0</p></td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left"></td>
+<td class="gt_row gt_left"><p>TP</p></td>
+<td class="gt_row gt_left"><p>3.0</p></td>
 </tr>
 </tbody>
 </table>
@@ -1331,197 +1406,82 @@ Table&nbsp;4.1: TUFLOW CATCH units systems and linkages - advected quantities
 </figure>
 </div>
 </div>
+<ul>
+<li><p><strong>Limit:</strong> Limits that approximately equal to 14 days of accumulation at the specified rate are typically appropriate for each pollutant. Larger limits can lead to excessive build up and washoff after longer dry periods.</p></li>
+<li><p><strong>Time Constant:</strong> A time constant of approximately 15 minutes is typically appropriate. Longer times can also result in excessively large release of built up pollutants after extended dry periods.</p></li>
+<li><p><strong>Rain Threshold:</strong> The rain threshold is typically small and in the order of 0.1 to 1 mm/hr for impervious areas and up to 5 mm/hr in pervious areas</p></li>
+<li><p><strong>Depth Threshold:</strong> The depth threshold is typically in the range of 0 to 0.01 meters, with impervious thresholds being lower than pervious.</p></li>
+<li><p><strong>Deposition Velocity:</strong> The deposition velocity is determined typically through an understanding or estimation of particle size and the application of Stokes settling analyses. This velocity will therefore vary considerable on a site-by-site basis.</p></li>
+</ul>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Superseded Guidance
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <div class="cell" data-execution_count="3">
-<div id="tbl-unitsdrystorequan" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-unitsdrystorequan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;4.2: TUFLOW CATCH units systems and linkages - dry store quantities
-</figcaption>
-<div aria-describedby="tbl-unitsdrystorequan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="3">
-<div id="iniayellcd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>
-#iniayellcd table {
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif;
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-        }
-
-#iniayellcd thead, tbody, tfoot, tr, td, th { border-style: none; }
- tr { background-color: transparent; }
-#iniayellcd p { margin: 0; padding: 0; }
- #iniayellcd .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: auto; margin-right: auto; color: #333333; font-size: 16px; font-weight: normal; font-style: normal; background-color: #FFFFFF; width: auto; border-top-style: solid; border-top-width: 2px; border-top-color: #A8A8A8; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #A8A8A8; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; }
- #iniayellcd .gt_caption { padding-top: 4px; padding-bottom: 4px; }
- #iniayellcd .gt_title { color: #333333; font-size: 125%; font-weight: initial; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; border-bottom-color: #FFFFFF; border-bottom-width: 0; }
- #iniayellcd .gt_subtitle { color: #333333; font-size: 85%; font-weight: initial; padding-top: 3px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; border-top-color: #FFFFFF; border-top-width: 0; }
- #iniayellcd .gt_heading { background-color: #FFFFFF; text-align: center; border-bottom-color: #FFFFFF; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
- #iniayellcd .gt_bottom_border { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
- #iniayellcd .gt_col_headings { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
- #iniayellcd .gt_col_heading { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; overflow-x: hidden; }
- #iniayellcd .gt_column_spanner_outer { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
- #iniayellcd .gt_column_spanner_outer:first-child { padding-left: 0; }
- #iniayellcd .gt_column_spanner_outer:last-child { padding-right: 0; }
- #iniayellcd .gt_column_spanner { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; overflow-x: hidden; display: inline-block; width: 100%; }
- #iniayellcd .gt_spanner_row { border-bottom-style: hidden; }
- #iniayellcd .gt_group_heading { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; text-align: left; }
- #iniayellcd .gt_empty_group_heading { padding: 0.5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: middle; }
- #iniayellcd .gt_from_md> :first-child { margin-top: 0; }
- #iniayellcd .gt_from_md> :last-child { margin-bottom: 0; }
- #iniayellcd .gt_row { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; margin: 10px; border-top-style: solid; border-top-width: 1px; border-top-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; overflow-x: hidden; }
- #iniayellcd .gt_stub { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; }
- #iniayellcd .gt_stub_row_group { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; vertical-align: top; }
- #iniayellcd .gt_row_group_first td { border-top-width: 2px; }
- #iniayellcd .gt_row_group_first th { border-top-width: 2px; }
- #iniayellcd .gt_striped { color: #333333; background-color: #F4F4F4; }
- #iniayellcd .gt_table_body { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
- #iniayellcd .gt_grand_summary_row { color: #333333; background-color: #FFFFFF; text-transform: inherit; padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; }
- #iniayellcd .gt_first_grand_summary_row_bottom { border-top-style: double; border-top-width: 6px; border-top-color: #D3D3D3; }
- #iniayellcd .gt_last_grand_summary_row_top { border-bottom-style: double; border-bottom-width: 6px; border-bottom-color: #D3D3D3; }
- #iniayellcd .gt_sourcenotes { color: #333333; background-color: #FFFFFF; border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
- #iniayellcd .gt_sourcenote { font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; text-align: left; }
- #iniayellcd .gt_left { text-align: left; }
- #iniayellcd .gt_center { text-align: center; }
- #iniayellcd .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
- #iniayellcd .gt_font_normal { font-weight: normal; }
- #iniayellcd .gt_font_bold { font-weight: bold; }
- #iniayellcd .gt_font_italic { font-style: italic; }
- #iniayellcd .gt_super { font-size: 65%; }
- #iniayellcd .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
- #iniayellcd .gt_asterisk { font-size: 100%; vertical-align: 0; }
- 
-</style>
-
-<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="gt_col_headings header">
-<th id="Desired-units-system" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Desired units system</th>
-<th id="Accumulation-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Accumulation rate</th>
-<th id="Erosion-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Erosion rate</th>
-<th id="Dry-store-mass" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Dry store mass</th>
-<th id="Net-mass" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Net mass</th>
-</tr>
-</thead>
-<tbody class="gt_table_body">
-<tr class="odd">
-<td class="gt_row gt_left"><p><span class="math inline">\(\mu\)</span>g/L</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">g/ha/yr</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">mg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">g/ha</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">g/ha</span></p></td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left"><p>mg/L</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">kg/ha/yr</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">g/m<span class="math inline">\(^2\)</span>/s</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">kg/ha</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">kg/ha</span></p></td>
-</tr>
-<tr class="odd">
-<td class="gt_row gt_left"><p>g/L</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">t/ha/yr</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">kg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">t/ha</span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">t/ha</span></p></td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left"><p>CFU/100mL</p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">CFU/ha/yr/10<span class="math inline">\(^5\)</span></span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtpink">CFU/m<span class="math inline">\(^2\)</span>/s/10<span class="math inline">\(^2\)</span></span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/ha/10<span class="math inline">\(^5\)</span></span></p></td>
-<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/m<span class="math inline">\(^2\)</span>/10<span class="math inline">\(^2\)</span></span></p></td>
-</tr>
-</tbody>
-</table>
-
-
-</div>
-</div>
-</div>
-</figure>
-</div>
-</div>
-<p>As an example, if a particular pollutant was to be simulated using the Washoff1 method and the desired units system was mg/L, then the accumulation rate would need to be specified in kg/ha/yr. As such, if a user found an accumulation rate in the literature of (say) 42.0 kg/ha/yr for that pollutant, then this number should be specified unchanged as an accumulation rate in TUFLOW CATCH, and all concentration units would then be in mg/L as per <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.1</span></a>. If however, for the same pollutant, the g/L units system was desired, then the literature value of 42.0 would need to be specified in t/ha/yr in TUFLOW CATCH, that is, as a value of 0.042.</p>
-<p>As a further example, if a particular pathogen was to be simulated using the Washoff1 method and the desired units system was CFU/100mL, then the accumulation rate would need to be specified in CFU/ha/yr, divided by 10<span class="math inline">\(^5\)</span>. As such, if a user found an accumulation rate in the literature of (say) 10<span class="math inline">\(^{11}\)</span> CFU/ha/yr for that pathogen, then this number should be specified as 10<span class="math inline">\(^{6}\)</span> as an accumulation rate in TUFLOW CATCH, and all concentration units would then be in CFU/100mL as per <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.1</span></a>.</p>
-<p>Units associated with pollutants assigned via the commands:</p>
-<div class="scrollable-block">
-<p><span class="tcmd">Constant</span> <span class="tblk">&lt;name&gt;</span> <span class="teq">==</span> <span class="tblk">float</span></p>
-</div>
-<p>or</p>
-<div class="scrollable-block">
-<p><span class="tcmd">Time-Series</span> <span class="tblk">&lt;name&gt;</span> <span class="teq">==</span> <span class="tblk">&lt;name&gt;</span></p>
-</div>
-<p>are not included in map, mass balance or polygon outputs as they are not simulated explicitly by TUFLOW CATCH. They are only written to TUFLOW FV boundary condition files, and as the absolute number or timeseries specified by the user. It is therefore a user responsibility to make sure that the number or timeseries specified is in the correct unit system expected by TUFLOW FV. For example, if blue green algae were set as constant and the command issued:</p>
-<div class="scrollable-block">
-<p><span class="tcmd">Constant</span> <span class="tblk">WQ_PHYTO_BLUEGREEN_CONC_MICG_L</span> <span class="teq">==</span> <span class="tblk">4.0</span></p>
-</div>
-<p>then the number 4.0 is written to all TUFLOW FV boundary condition files, and interpreted by TULFOW FV as 4.0 <span class="math inline">\(\mu\)</span>g/L. No other outputs for WQ_PHYTO_BLUEGREEN_CONC_MICG_L are written. If temperature is set as a timeseries, for example, then it should be in degrees Celsius, as expected by TUFLOW FV.</p>
-<p>As a general note, users need to be clear on units used, and the translation of these through a modelling framework. This is especially the case when comparing model predictions to scheduled water quality objectives or conducting mass balance analyses - in such cases understanding of the units used is essential.</p>
-<p><strong>End: Experimental feature subject to change</strong></p>
-<p>Users are encouraged to undertake their own reviews and specifications of pollutant accumulation and erosion rates, and associated TUFLOW CATCH configurations. Notwithstanding this, some indicative pollutant accumulation rates are provided in <a href="#tbl-pollaccrates" class="quarto-xref">Table&nbsp;<span>4.3</span></a>, corresponding to the default mg/L units system. These are not to be seen as endorsed or recommended by TUFLOW, but are provided for information only, for a range of common pollutants. Decimal places are not intended to imply precision.</p>
-<div class="cell" data-execution_count="4">
-<div id="tbl-pollaccrates" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
+<div id="tbl-pollaccrates" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pollaccrates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;4.3: Indicative pollutant accumulation rates
+Table&nbsp;4.2: Indicative pollutant accumulation rates
 </figcaption>
 <div aria-describedby="tbl-pollaccrates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="4">
-<div id="xklcxiddfs" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div id="lwswktfhpu" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
 <style>
-#xklcxiddfs table {
+#lwswktfhpu table {
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif;
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
         }
 
-#xklcxiddfs thead, tbody, tfoot, tr, td, th { border-style: none; }
+#lwswktfhpu thead, tbody, tfoot, tr, td, th { border-style: none; }
  tr { background-color: transparent; }
-#xklcxiddfs p { margin: 0; padding: 0; }
- #xklcxiddfs .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: auto; margin-right: auto; color: #333333; font-size: 16px; font-weight: normal; font-style: normal; background-color: #FFFFFF; width: auto; border-top-style: solid; border-top-width: 2px; border-top-color: #A8A8A8; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #A8A8A8; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; }
- #xklcxiddfs .gt_caption { padding-top: 4px; padding-bottom: 4px; }
- #xklcxiddfs .gt_title { color: #333333; font-size: 125%; font-weight: initial; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; border-bottom-color: #FFFFFF; border-bottom-width: 0; }
- #xklcxiddfs .gt_subtitle { color: #333333; font-size: 85%; font-weight: initial; padding-top: 3px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; border-top-color: #FFFFFF; border-top-width: 0; }
- #xklcxiddfs .gt_heading { background-color: #FFFFFF; text-align: center; border-bottom-color: #FFFFFF; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
- #xklcxiddfs .gt_bottom_border { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
- #xklcxiddfs .gt_col_headings { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
- #xklcxiddfs .gt_col_heading { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; overflow-x: hidden; }
- #xklcxiddfs .gt_column_spanner_outer { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
- #xklcxiddfs .gt_column_spanner_outer:first-child { padding-left: 0; }
- #xklcxiddfs .gt_column_spanner_outer:last-child { padding-right: 0; }
- #xklcxiddfs .gt_column_spanner { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; overflow-x: hidden; display: inline-block; width: 100%; }
- #xklcxiddfs .gt_spanner_row { border-bottom-style: hidden; }
- #xklcxiddfs .gt_group_heading { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; text-align: left; }
- #xklcxiddfs .gt_empty_group_heading { padding: 0.5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: middle; }
- #xklcxiddfs .gt_from_md> :first-child { margin-top: 0; }
- #xklcxiddfs .gt_from_md> :last-child { margin-bottom: 0; }
- #xklcxiddfs .gt_row { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; margin: 10px; border-top-style: solid; border-top-width: 1px; border-top-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; overflow-x: hidden; }
- #xklcxiddfs .gt_stub { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; }
- #xklcxiddfs .gt_stub_row_group { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; vertical-align: top; }
- #xklcxiddfs .gt_row_group_first td { border-top-width: 2px; }
- #xklcxiddfs .gt_row_group_first th { border-top-width: 2px; }
- #xklcxiddfs .gt_striped { color: #333333; background-color: #F4F4F4; }
- #xklcxiddfs .gt_table_body { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
- #xklcxiddfs .gt_grand_summary_row { color: #333333; background-color: #FFFFFF; text-transform: inherit; padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; }
- #xklcxiddfs .gt_first_grand_summary_row_bottom { border-top-style: double; border-top-width: 6px; border-top-color: #D3D3D3; }
- #xklcxiddfs .gt_last_grand_summary_row_top { border-bottom-style: double; border-bottom-width: 6px; border-bottom-color: #D3D3D3; }
- #xklcxiddfs .gt_sourcenotes { color: #333333; background-color: #FFFFFF; border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
- #xklcxiddfs .gt_sourcenote { font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; text-align: left; }
- #xklcxiddfs .gt_left { text-align: left; }
- #xklcxiddfs .gt_center { text-align: center; }
- #xklcxiddfs .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
- #xklcxiddfs .gt_font_normal { font-weight: normal; }
- #xklcxiddfs .gt_font_bold { font-weight: bold; }
- #xklcxiddfs .gt_font_italic { font-style: italic; }
- #xklcxiddfs .gt_super { font-size: 65%; }
- #xklcxiddfs .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
- #xklcxiddfs .gt_asterisk { font-size: 100%; vertical-align: 0; }
+#lwswktfhpu p { margin: 0; padding: 0; }
+ #lwswktfhpu .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: auto; margin-right: auto; color: #333333; font-size: 16px; font-weight: normal; font-style: normal; background-color: #FFFFFF; width: auto; border-top-style: solid; border-top-width: 2px; border-top-color: #A8A8A8; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #A8A8A8; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; }
+ #lwswktfhpu .gt_caption { padding-top: 4px; padding-bottom: 4px; }
+ #lwswktfhpu .gt_title { color: #333333; font-size: 125%; font-weight: initial; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; border-bottom-color: #FFFFFF; border-bottom-width: 0; }
+ #lwswktfhpu .gt_subtitle { color: #333333; font-size: 85%; font-weight: initial; padding-top: 3px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; border-top-color: #FFFFFF; border-top-width: 0; }
+ #lwswktfhpu .gt_heading { background-color: #FFFFFF; text-align: center; border-bottom-color: #FFFFFF; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #lwswktfhpu .gt_bottom_border { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #lwswktfhpu .gt_col_headings { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #lwswktfhpu .gt_col_heading { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; overflow-x: hidden; }
+ #lwswktfhpu .gt_column_spanner_outer { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
+ #lwswktfhpu .gt_column_spanner_outer:first-child { padding-left: 0; }
+ #lwswktfhpu .gt_column_spanner_outer:last-child { padding-right: 0; }
+ #lwswktfhpu .gt_column_spanner { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; overflow-x: hidden; display: inline-block; width: 100%; }
+ #lwswktfhpu .gt_spanner_row { border-bottom-style: hidden; }
+ #lwswktfhpu .gt_group_heading { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; text-align: left; }
+ #lwswktfhpu .gt_empty_group_heading { padding: 0.5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: middle; }
+ #lwswktfhpu .gt_from_md> :first-child { margin-top: 0; }
+ #lwswktfhpu .gt_from_md> :last-child { margin-bottom: 0; }
+ #lwswktfhpu .gt_row { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; margin: 10px; border-top-style: solid; border-top-width: 1px; border-top-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; overflow-x: hidden; }
+ #lwswktfhpu .gt_stub { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; }
+ #lwswktfhpu .gt_stub_row_group { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; vertical-align: top; }
+ #lwswktfhpu .gt_row_group_first td { border-top-width: 2px; }
+ #lwswktfhpu .gt_row_group_first th { border-top-width: 2px; }
+ #lwswktfhpu .gt_striped { color: #333333; background-color: #F4F4F4; }
+ #lwswktfhpu .gt_table_body { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #lwswktfhpu .gt_grand_summary_row { color: #333333; background-color: #FFFFFF; text-transform: inherit; padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; }
+ #lwswktfhpu .gt_first_grand_summary_row_bottom { border-top-style: double; border-top-width: 6px; border-top-color: #D3D3D3; }
+ #lwswktfhpu .gt_last_grand_summary_row_top { border-bottom-style: double; border-bottom-width: 6px; border-bottom-color: #D3D3D3; }
+ #lwswktfhpu .gt_sourcenotes { color: #333333; background-color: #FFFFFF; border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
+ #lwswktfhpu .gt_sourcenote { font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; text-align: left; }
+ #lwswktfhpu .gt_left { text-align: left; }
+ #lwswktfhpu .gt_center { text-align: center; }
+ #lwswktfhpu .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
+ #lwswktfhpu .gt_font_normal { font-weight: normal; }
+ #lwswktfhpu .gt_font_bold { font-weight: bold; }
+ #lwswktfhpu .gt_font_italic { font-style: italic; }
+ #lwswktfhpu .gt_super { font-size: 65%; }
+ #lwswktfhpu .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
+ #lwswktfhpu .gt_asterisk { font-size: 100%; vertical-align: 0; }
  
 </style>
 
@@ -1599,6 +1559,321 @@ Table&nbsp;4.3: Indicative pollutant accumulation rates
 </figure>
 </div>
 </div>
+</div>
+</div>
+</div>
+<hr>
+</section>
+<section id="sec-SCTCCPollExpSS-5" class="level5" data-number="4.5.3.3.2">
+<h5 data-number="4.5.3.3.2" class="anchored" data-anchor-id="sec-SCTCCPollExpSS-5"><span class="header-section-number">4.5.3.3.2</span> Shear stress</h5>
+<p>Set the model and parameters for the shear stress model (see <a href="03-Process-Descriptions.html#sec-ProcessDescriptionsSS-3" class="quarto-xref"><span>Section 3.2.3.2</span></a>). All parameters are mandatory:</p>
+<div class="scrollable-block">
+<p><span class="tblk">&lt;name&gt;,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Method">Method</a></span> <span class="teq">==</span> <span class="tblk"><a href="#ProcessDescriptionsSS-3">Shear1</a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-AccR">Rate</a></span> <span class="teq">==</span> <span class="tblk">&lt;not used&gt;,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Limit">Limit</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-Lshr"><span class="math inline">\(L_{shr}\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-dThresh">Depth Threshold</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-dThresh"><span class="math inline">\(d\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposThresh">Deposition Stress</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-DeposThresh"><span class="math inline">\(\tau_{cd}\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-ErosThresh">Erosion Stress</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-ErosThresh"><span class="math inline">\(\tau_{ce}\)</span></a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposVel">Deposition Velocity</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-DeposVel">w_s</a>,</span> <span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Er">Erosion Rate</a></span> <span class="teq">==</span> <span class="tblk"><a href="./80-AppendicesACommands.html#par-Er"><span class="math inline">\(E_r\)</span></a></span></p>
+</div>
+<p>The <span class="tblk">&lt;name&gt;</span> field must correspond to a name designated by TUFLOW FV. The parameters are:</p>
+<ul>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Method">Method</a></span>: keyword ‘Shear1’ that activates the shear stress model</li>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-AccR">Rate</a></span>: not used, but listed for consistency</li>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Limit">Limit</a></span>: the maximum erosion or deposition that can occur in a cell. Always a positive number (kg/ha)</li>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-dThresh">Depth Threshold</a></span>: the minimum water depth in a cell required to activate release from the dry store (m)</li>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposThresh">Deposition Stress</a></span>: the maximum shear stress for which deposition can occur. Shear stresses below this limit will allow for deposition to occur, according to <a href="03-Process-Descriptions.html#eq-krone-dp" class="quarto-xref">Equation&nbsp;<span>3.4</span></a>. Should always be less than the specified erosionStress (N/m<span class="math inline">\(^2\)</span>)</li>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-ErosThresh">Erosion Stress</a></span>: the minimum shear stress for which erosion can occur. Shear stresses above this limit will allow for erosion to occur, according to <a href="03-Process-Descriptions.html#eq-mehta-er" class="quarto-xref">Equation&nbsp;<span>3.3</span></a>. Should always be greater than the specified depositionStress (N/m<span class="math inline">\(^2\)</span>)</li>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-DeposVel">Deposition Velocity</a></span>: the velocity at which pollutant in the wet store settles. Used to calculate the mass of pollutant transferred back from the wet to dry store in a model timestep, according to <a href="03-Process-Descriptions.html#eq-krone-dp" class="quarto-xref">Equation&nbsp;<span>3.4</span></a> (m/day)</li>
+<li><span class="tcmd"><a href="./80-AppendicesACommands.html#tcc-Er">Erosion Rate</a></span>: The maximum rate of erosion of pollutant from the dry store, if erosion conditions are met, according to <a href="03-Process-Descriptions.html#eq-mehta-er" class="quarto-xref">Equation&nbsp;<span>3.3</span></a> (g/m<span class="math inline">\(^2\)</span>/s)</li>
+</ul>
+<p>An example for suspended sediment might be:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>SED_TSS, <span class="kw">Method </span><span class="op">==</span> Shear1, <span class="kw">Rate </span><span class="op">==</span> 0.0, <span class="kw">Limit </span><span class="op">==</span> 1000.0, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.02, <span class="kw">Deposition Stress </span><span class="op">==</span> 0.01, <span class="kw">Erosion Stress </span><span class="op">==</span> 0.5, <span class="kw">Deposition Velocity </span><span class="op">==</span> 1.0, <span class="kw">Erosion Rate </span><span class="op">==</span> 0.002</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>An example for a complete material block might be:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">Material </span><span class="op">==</span> 1, 4</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    SED_TSS, <span class="kw">Method </span><span class="op">==</span> Shear1, <span class="kw">Rate </span><span class="op">==</span> 0.0, <span class="kw">Limit </span><span class="op">==</span> 1000.0, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.02, <span class="kw">Deposition Stress </span><span class="op">==</span> 0.01, <span class="kw">Erosion Stress </span><span class="op">==</span> 0.5, <span class="kw">Deposition Velocity </span><span class="op">==</span> 1.0, <span class="kw">Erosion Rate </span><span class="op">==</span> 0.001</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    WQ_DOC_MG_L, <span class="kw">Method </span><span class="op">==</span> Washoff1, <span class="kw">Rate </span><span class="op">==</span> 21.446, <span class="kw">Limit </span><span class="op">==</span> 21.446, <span class="kw">Time Constant </span><span class="op">==</span> 3600, <span class="kw">Rain Threshold </span><span class="op">==</span> 1.0, <span class="kw">Depth Threshold </span><span class="op">==</span> 0.020, <span class="kw">Deposition Velocity </span><span class="op">==</span> 0.0</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="kw">End Material</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="sec-SCTCCPollExpUnits-5" class="level5" data-number="4.5.3.3.3">
+<h5 data-number="4.5.3.3.3" class="anchored" data-anchor-id="sec-SCTCCPollExpUnits-5"><span class="header-section-number">4.5.3.3.3</span> Units</h5>
+<p>TUFLOW CATCH has been configured to allow for the concurrent simulation of several unit systems, with different unit systems deployed for different pollutants. This is by design and reflects the diversity of commonly accepted unit systems across the water quality modelling discipline. For example, concentrations of nutrients are typically (but not always) thought of in units of mg/L, whilst those of phytoplankton are typically referred to in <span class="math inline">\(\mu\)</span>g/L. TUFLOW CATCH accounts for this variation in unit systems and offers complete flexibility in this regard. The available unit systems are:</p>
+<ul>
+<li>mg/L (the most commonly used and TUFLOW CATCH default)</li>
+<li>g/L</li>
+<li><span class="math inline">\(\mu\)</span>g/L, and</li>
+<li>CFU/100mL</li>
+</ul>
+<p>The way in which a unit system is selected for a given constituent is simply by setting the correct units of the accumulation rate or erosion rate. TUFLOW CATCH does not need to be instructed explicitly as to the units it is being configured to simulate (except in the case of interventions, see <a href="#sec-SCTCCIntervUnits-5" class="quarto-xref"><span>Section 4.5.3.5.3</span></a>). Rather, it is a responsibility of the user to set the correct accumulation or erosion rate units per pollutant (different units can be used for different exported pollutants) to ensure that TUFLOW CATCH produces the corresponding and expected:</p>
+<ul>
+<li>Advected surface and subsurface quantities:
+<ul>
+<li>Concentrations in map outputs (<a href="06-Outputs.html#sec-OutputsPExF-4" class="quarto-xref"><span>Section 6.2.2.2</span></a> and <a href="06-Outputs.html#sec-OutputsIntF-4" class="quarto-xref"><span>Section 6.2.3.2</span></a>)</li>
+<li>Concentrations in downstream <span class="tcmd"><a href="82-AppendicesCOutputs.html#sec-AppOutputsOtherFV">TUFLOW FV Inflow Boundary Condition</a></span> files</li>
+<li>Concentrations in <span class="tcmd"><a href="82-AppendicesCOutputs.html#sec-AppOutputsOtherMB">Mass Balance</a></span> output files</li>
+<li>Masses in <span class="tcmd"><a href="82-AppendicesCOutputs.html#sec-AppOutputsOtherRP">Receiving Polygon</a></span> summary files</li>
+</ul></li>
+<li>Dry store quantities
+<ul>
+<li>Dry mass (<a href="82-AppendicesCOutputs.html#sec-AppOutputsDryMass" class="quarto-xref"><span>Section B.3</span></a>)</li>
+<li>Net mass (<a href="82-AppendicesCOutputs.html#sec-AppOutputsNetMass" class="quarto-xref"><span>Section B.4</span></a>)</li>
+</ul></li>
+</ul>
+<p>The above are implicitly linked: the units set for accumulation or erosion rates subsequently set the manner in which the units of the above quantities are to be interpreted. This linkage is presented in <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.3</span></a> and <a href="#tbl-unitsdrystorequan" class="quarto-xref">Table&nbsp;<span>4.4</span></a> for advected and dry store quantities, respectively. The user selected units are in <span class="bmtpink">pink</span> and the units that follow for the various different outputs are in <span class="bmtgreen">green</span>.</p>
+<div class="cell" data-execution_count="4">
+<div id="tbl-unitsadvecquan" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-unitsadvecquan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.3: TUFLOW CATCH units systems and linkages - advected quantities
+</figcaption>
+<div aria-describedby="tbl-unitsadvecquan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div id="ymmkmksnjn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>
+#ymmkmksnjn table {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+#ymmkmksnjn thead, tbody, tfoot, tr, td, th { border-style: none; }
+ tr { background-color: transparent; }
+#ymmkmksnjn p { margin: 0; padding: 0; }
+ #ymmkmksnjn .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: auto; margin-right: auto; color: #333333; font-size: 16px; font-weight: normal; font-style: normal; background-color: #FFFFFF; width: auto; border-top-style: solid; border-top-width: 2px; border-top-color: #A8A8A8; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #A8A8A8; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; }
+ #ymmkmksnjn .gt_caption { padding-top: 4px; padding-bottom: 4px; }
+ #ymmkmksnjn .gt_title { color: #333333; font-size: 125%; font-weight: initial; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; border-bottom-color: #FFFFFF; border-bottom-width: 0; }
+ #ymmkmksnjn .gt_subtitle { color: #333333; font-size: 85%; font-weight: initial; padding-top: 3px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; border-top-color: #FFFFFF; border-top-width: 0; }
+ #ymmkmksnjn .gt_heading { background-color: #FFFFFF; text-align: center; border-bottom-color: #FFFFFF; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #ymmkmksnjn .gt_bottom_border { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #ymmkmksnjn .gt_col_headings { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #ymmkmksnjn .gt_col_heading { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; overflow-x: hidden; }
+ #ymmkmksnjn .gt_column_spanner_outer { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
+ #ymmkmksnjn .gt_column_spanner_outer:first-child { padding-left: 0; }
+ #ymmkmksnjn .gt_column_spanner_outer:last-child { padding-right: 0; }
+ #ymmkmksnjn .gt_column_spanner { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; overflow-x: hidden; display: inline-block; width: 100%; }
+ #ymmkmksnjn .gt_spanner_row { border-bottom-style: hidden; }
+ #ymmkmksnjn .gt_group_heading { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; text-align: left; }
+ #ymmkmksnjn .gt_empty_group_heading { padding: 0.5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: middle; }
+ #ymmkmksnjn .gt_from_md> :first-child { margin-top: 0; }
+ #ymmkmksnjn .gt_from_md> :last-child { margin-bottom: 0; }
+ #ymmkmksnjn .gt_row { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; margin: 10px; border-top-style: solid; border-top-width: 1px; border-top-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; overflow-x: hidden; }
+ #ymmkmksnjn .gt_stub { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; }
+ #ymmkmksnjn .gt_stub_row_group { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; vertical-align: top; }
+ #ymmkmksnjn .gt_row_group_first td { border-top-width: 2px; }
+ #ymmkmksnjn .gt_row_group_first th { border-top-width: 2px; }
+ #ymmkmksnjn .gt_striped { color: #333333; background-color: #F4F4F4; }
+ #ymmkmksnjn .gt_table_body { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #ymmkmksnjn .gt_grand_summary_row { color: #333333; background-color: #FFFFFF; text-transform: inherit; padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; }
+ #ymmkmksnjn .gt_first_grand_summary_row_bottom { border-top-style: double; border-top-width: 6px; border-top-color: #D3D3D3; }
+ #ymmkmksnjn .gt_last_grand_summary_row_top { border-bottom-style: double; border-bottom-width: 6px; border-bottom-color: #D3D3D3; }
+ #ymmkmksnjn .gt_sourcenotes { color: #333333; background-color: #FFFFFF; border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
+ #ymmkmksnjn .gt_sourcenote { font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; text-align: left; }
+ #ymmkmksnjn .gt_left { text-align: left; }
+ #ymmkmksnjn .gt_center { text-align: center; }
+ #ymmkmksnjn .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
+ #ymmkmksnjn .gt_font_normal { font-weight: normal; }
+ #ymmkmksnjn .gt_font_bold { font-weight: bold; }
+ #ymmkmksnjn .gt_font_italic { font-style: italic; }
+ #ymmkmksnjn .gt_super { font-size: 65%; }
+ #ymmkmksnjn .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
+ #ymmkmksnjn .gt_asterisk { font-size: 100%; vertical-align: 0; }
+ 
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 12%">
+<col style="width: 16%">
+<col style="width: 12%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="Desired-units-system" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Desired units system</th>
+<th id="Accumulation-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Accumulation rate</th>
+<th id="Erosion-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Erosion rate</th>
+<th id="Map-output-concentration" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Map output concentration</th>
+<th id="TUFLOW-FV-BC-concentration" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">TUFLOW FV BC concentration</th>
+<th id="Mass-balance-mass" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Mass balance mass</th>
+<th id="Receiving-polygon-concentration" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Receiving polygon concentration</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left"><p><span class="math inline">\(\mu\)</span>g/L</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">g/ha/yr</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">mg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen"><span class="math inline">\(\mu\)</span>g/L</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen"><span class="math inline">\(\mu\)</span>g/L</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">mg</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen"><span class="math inline">\(\mu\)</span>g/L</span></p></td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left"><p>mg/L</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">kg/ha/yr</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">g/m<span class="math inline">\(^2\)</span>/s</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">mg/L</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">mg/L</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">g</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">mg/L</span></p></td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left"><p>g/L</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">t/ha/yr</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">kg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">g/L</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">g/L</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">kg</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">g/L</span></p></td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left"><p>CFU/100mL</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">CFU/ha/yr/10<span class="math inline">\(^5\)</span></span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">CFU/m<span class="math inline">\(^2\)</span>/s/10<span class="math inline">\(^2\)</span></span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/100mL</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/100mL</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">CFUx10<span class="math inline">\(^3\)</span></span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/100mL</span></p></td>
+</tr>
+</tbody>
+</table>
+
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-execution_count="5">
+<div id="tbl-unitsdrystorequan" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-unitsdrystorequan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.4: TUFLOW CATCH units systems and linkages - dry store quantities
+</figcaption>
+<div aria-describedby="tbl-unitsdrystorequan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div id="kdvrukeoql" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>
+#kdvrukeoql table {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+#kdvrukeoql thead, tbody, tfoot, tr, td, th { border-style: none; }
+ tr { background-color: transparent; }
+#kdvrukeoql p { margin: 0; padding: 0; }
+ #kdvrukeoql .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: auto; margin-right: auto; color: #333333; font-size: 16px; font-weight: normal; font-style: normal; background-color: #FFFFFF; width: auto; border-top-style: solid; border-top-width: 2px; border-top-color: #A8A8A8; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #A8A8A8; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; }
+ #kdvrukeoql .gt_caption { padding-top: 4px; padding-bottom: 4px; }
+ #kdvrukeoql .gt_title { color: #333333; font-size: 125%; font-weight: initial; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; border-bottom-color: #FFFFFF; border-bottom-width: 0; }
+ #kdvrukeoql .gt_subtitle { color: #333333; font-size: 85%; font-weight: initial; padding-top: 3px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; border-top-color: #FFFFFF; border-top-width: 0; }
+ #kdvrukeoql .gt_heading { background-color: #FFFFFF; text-align: center; border-bottom-color: #FFFFFF; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #kdvrukeoql .gt_bottom_border { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #kdvrukeoql .gt_col_headings { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; }
+ #kdvrukeoql .gt_col_heading { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 5px; overflow-x: hidden; }
+ #kdvrukeoql .gt_column_spanner_outer { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: normal; text-transform: inherit; padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
+ #kdvrukeoql .gt_column_spanner_outer:first-child { padding-left: 0; }
+ #kdvrukeoql .gt_column_spanner_outer:last-child { padding-right: 0; }
+ #kdvrukeoql .gt_column_spanner { border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: bottom; padding-top: 5px; padding-bottom: 5px; overflow-x: hidden; display: inline-block; width: 100%; }
+ #kdvrukeoql .gt_spanner_row { border-bottom-style: hidden; }
+ #kdvrukeoql .gt_group_heading { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; text-align: left; }
+ #kdvrukeoql .gt_empty_group_heading { padding: 0.5px; color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; vertical-align: middle; }
+ #kdvrukeoql .gt_from_md> :first-child { margin-top: 0; }
+ #kdvrukeoql .gt_from_md> :last-child { margin-bottom: 0; }
+ #kdvrukeoql .gt_row { padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; margin: 10px; border-top-style: solid; border-top-width: 1px; border-top-color: #D3D3D3; border-left-style: none; border-left-width: 1px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 1px; border-right-color: #D3D3D3; vertical-align: middle; overflow-x: hidden; }
+ #kdvrukeoql .gt_stub { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; }
+ #kdvrukeoql .gt_stub_row_group { color: #333333; background-color: #FFFFFF; font-size: 100%; font-weight: initial; text-transform: inherit; border-right-style: solid; border-right-width: 2px; border-right-color: #D3D3D3; padding-left: 5px; padding-right: 5px; vertical-align: top; }
+ #kdvrukeoql .gt_row_group_first td { border-top-width: 2px; }
+ #kdvrukeoql .gt_row_group_first th { border-top-width: 2px; }
+ #kdvrukeoql .gt_striped { color: #333333; background-color: #F4F4F4; }
+ #kdvrukeoql .gt_table_body { border-top-style: solid; border-top-width: 2px; border-top-color: #D3D3D3; border-bottom-style: solid; border-bottom-width: 2px; border-bottom-color: #D3D3D3; }
+ #kdvrukeoql .gt_grand_summary_row { color: #333333; background-color: #FFFFFF; text-transform: inherit; padding-top: 8px; padding-bottom: 8px; padding-left: 5px; padding-right: 5px; }
+ #kdvrukeoql .gt_first_grand_summary_row_bottom { border-top-style: double; border-top-width: 6px; border-top-color: #D3D3D3; }
+ #kdvrukeoql .gt_last_grand_summary_row_top { border-bottom-style: double; border-bottom-width: 6px; border-bottom-color: #D3D3D3; }
+ #kdvrukeoql .gt_sourcenotes { color: #333333; background-color: #FFFFFF; border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
+ #kdvrukeoql .gt_sourcenote { font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; text-align: left; }
+ #kdvrukeoql .gt_left { text-align: left; }
+ #kdvrukeoql .gt_center { text-align: center; }
+ #kdvrukeoql .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
+ #kdvrukeoql .gt_font_normal { font-weight: normal; }
+ #kdvrukeoql .gt_font_bold { font-weight: bold; }
+ #kdvrukeoql .gt_font_italic { font-style: italic; }
+ #kdvrukeoql .gt_super { font-size: 65%; }
+ #kdvrukeoql .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
+ #kdvrukeoql .gt_asterisk { font-size: 100%; vertical-align: 0; }
+ 
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="Desired-units-system" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Desired units system</th>
+<th id="Accumulation-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Accumulation rate</th>
+<th id="Erosion-rate" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Erosion rate</th>
+<th id="Dry-store-mass" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Dry store mass</th>
+<th id="Net-mass" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Net mass</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left"><p><span class="math inline">\(\mu\)</span>g/L</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">g/ha/yr</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">mg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">g/ha</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">g/ha</span></p></td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left"><p>mg/L</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">kg/ha/yr</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">g/m<span class="math inline">\(^2\)</span>/s</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">kg/ha</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">kg/ha</span></p></td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left"><p>g/L</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">t/ha/yr</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">kg/m<span class="math inline">\(^2\)</span>/s</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">t/ha</span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">t/ha</span></p></td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left"><p>CFU/100mL</p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">CFU/ha/yr/10<span class="math inline">\(^5\)</span></span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtpink">CFU/m<span class="math inline">\(^2\)</span>/s/10<span class="math inline">\(^2\)</span></span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/ha/10<span class="math inline">\(^5\)</span></span></p></td>
+<td class="gt_row gt_left"><p><span class="bmtgreen">CFU/m<span class="math inline">\(^2\)</span>/10<span class="math inline">\(^2\)</span></span></p></td>
+</tr>
+</tbody>
+</table>
+
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>As an example, if a particular pollutant was to be simulated using the Washoff1 method and the desired units system was mg/L, then the accumulation rate would need to be specified in kg/ha/yr. As such, if a user found an accumulation rate in the literature of (say) 42.0 kg/ha/yr for that pollutant, then this number should be specified unchanged as an accumulation rate in TUFLOW CATCH, and all concentration units would then be in mg/L as per <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.3</span></a>. If however, for the same pollutant, the g/L units system was desired, then the literature value of 42.0 would need to be specified in t/ha/yr in TUFLOW CATCH, that is, as a value of 0.042.</p>
+<p>As a further example, if a particular pathogen was to be simulated using the Washoff1 method and the desired units system was CFU/100mL, then the accumulation rate would need to be specified in CFU/ha/yr, divided by 10<span class="math inline">\(^5\)</span>. As such, if a user found an accumulation rate in the literature of (say) 10<span class="math inline">\(^{11}\)</span> CFU/ha/yr for that pathogen, then this number should be specified as 10<span class="math inline">\(^{6}\)</span> as an accumulation rate in TUFLOW CATCH, and all concentration units would then be in CFU/100mL as per <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.3</span></a>.</p>
+<p>Units associated with pollutants assigned via the commands:</p>
+<div class="scrollable-block">
+<p><span class="tcmd">Constant</span> <span class="tblk">&lt;name&gt;</span> <span class="teq">==</span> <span class="tblk">float</span></p>
+</div>
+<p>or</p>
+<div class="scrollable-block">
+<p><span class="tcmd">Time-Series</span> <span class="tblk">&lt;name&gt;</span> <span class="teq">==</span> <span class="tblk">&lt;name&gt;</span></p>
+</div>
+<p>are not included in map, mass balance or polygon outputs as they are not simulated explicitly by TUFLOW CATCH. They are only written to TUFLOW FV boundary condition files, and as the absolute number or timeseries specified by the user. It is therefore a user responsibility to make sure that the number or timeseries specified is in the correct unit system expected by TUFLOW FV. For example, if blue green algae were set as constant and the command issued:</p>
+<div class="scrollable-block">
+<p><span class="tcmd">Constant</span> <span class="tblk">WQ_PHYTO_BLUEGREEN_CONC_MICG_L</span> <span class="teq">==</span> <span class="tblk">4.0</span></p>
+</div>
+<p>then the number 4.0 is written to all TUFLOW FV boundary condition files, and interpreted by TULFOW FV as 4.0 <span class="math inline">\(\mu\)</span>g/L. No other outputs for WQ_PHYTO_BLUEGREEN_CONC_MICG_L are written. If temperature is set as a timeseries, for example, then it should be in degrees Celsius, as expected by TUFLOW FV.</p>
+<p>As a general note, users need to be clear on units used, and the translation of these through a modelling framework. This is especially the case when comparing model predictions to scheduled water quality objectives or conducting mass balance analyses - in such cases understanding of the units used is essential.</p>
 </section>
 </section>
 <section id="sec-SCTCCPollExpPT-4" class="level4" data-number="4.5.3.4">
@@ -1811,11 +2086,11 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <p>The units used for all non-hydrologic flows and loads are:</p>
 <ul>
 <li>Flow: m<span class="math inline">\(^3\)</span>/s</li>
-<li>Concentration: As per the ‘Map output concentration’ column in <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.1</span></a></li>
+<li>Concentration: As per the ‘Map output concentration’ column in <a href="#tbl-unitsadvecquan" class="quarto-xref">Table&nbsp;<span>4.3</span></a></li>
 </ul>
 <p>An example all the above Pollutant Export Model block commands within TUFLOW CATCH (with clarifying section headers as comments), including interventions is:</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Example Pollutant Export Model block">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1824,7 +2099,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">! _________________________________________________________________</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">! POLLUTANT EXPORT</span></span>
@@ -1966,8 +2241,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <li>Include command calls are supported, as relative references to the TUFLOWFV folder should be used</li>
 </ul>
 <p>An example block of these Receiving Model block commands within TUFLOW CATCH (with clarifying section headers as comments) is:</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Example Receiving Model block">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1976,7 +2251,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">! _________________________________________________________________</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">! RECEIVING HYDRODYNAMICS AND WQ</span></span>
@@ -2155,8 +2430,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <section id="sec-SCTCSumHyd-4" class="level4" data-number="4.6.1.1">
 <h4 data-number="4.6.1.1" class="anchored" data-anchor-id="sec-SCTCSumHyd-4"><span class="header-section-number">4.6.1.1</span> Hydrology</h4>
 <p>For simulation of water only (refer to <a href="https://wiki.tuflow.com/TUFLOW_CATCH_Tutorial_M03">TUFLOW CATCH Tutorial Model 3</a> for a model demonstration):</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Hydrology configuration: water only">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2165,7 +2440,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2196,8 +2471,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 </div>
 <p>If temperature and salinity (or either) are to be simulated:</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Hydrology configuration: temperature and/or salinity">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2206,7 +2481,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2244,8 +2519,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <section id="sec-SCTCSumPE-4" class="level4" data-number="4.6.1.2">
 <h4 data-number="4.6.1.2" class="anchored" data-anchor-id="sec-SCTCSumPE-4"><span class="header-section-number">4.6.1.2</span> Pollutant export</h4>
 <p>Refer to <a href="https://wiki.tuflow.com/TUFLOW_CATCH_Tutorial_M01">TUFLOW CATCH Tutorial Model 1</a> for a model demonstration.</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Pollutant export configuration">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2254,7 +2529,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2297,8 +2572,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <section id="sec-SCTCSumInt-4" class="level4" data-number="4.6.1.3">
 <h4 data-number="4.6.1.3" class="anchored" data-anchor-id="sec-SCTCSumInt-4"><span class="header-section-number">4.6.1.3</span> Integrated</h4>
 <p>Refer to <a href="https://wiki.tuflow.com/TUFLOW_CATCH_Tutorial_M04">TUFLOW CATCH Tutorial Model 4</a> for a model demonstration.</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="Integrated configuration">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2307,7 +2582,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2347,8 +2622,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <p>The following presents a summary of the combinations of block level commands that will trigger the alternative TUFLOW CATCH configurations that might be used during model construction and calibration. Only block level commands have been included, unless specific internal commands are relevant.</p>
 <section id="sec-SCTCSumHPC-4" class="level4" data-number="4.6.2.1">
 <h4 data-number="4.6.2.1" class="anchored" data-anchor-id="sec-SCTCSumHPC-4"><span class="header-section-number">4.6.2.1</span> TUFLOW HPC calibration only</h4>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="TUFLOW HPC only configuration">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2357,7 +2632,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2392,8 +2667,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 </div>
 <p>Alternatively, a TUFLOW CATCH simulation in <strong>Pollutant Export</strong> configuration could be set up, with only a constant and zero salinity set. Because this constant is not simulated in the TUFLOW HPC domain, doing so will not adversely affect TUFLOW HPC run times. It will, however, allow for specification of a receiving polygon to let water out of the TUFLOW HPC domain at a location well downstream of calibration comparison gauges.</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="TUFLOW HPC with pollutant export configuration">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2402,7 +2677,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2441,8 +2716,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </section>
 <section id="sec-SCTCSumFV-4" class="level4" data-number="4.6.2.2">
 <h4 data-number="4.6.2.2" class="anchored" data-anchor-id="sec-SCTCSumFV-4"><span class="header-section-number">4.6.2.2</span> TUFLOW FV calibration only</h4>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="TUFLOW FV only configuration">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2451,7 +2726,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2491,8 +2766,8 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <p><code>..\TUFLOWCATCH\bc_dbase\Model_004_catchment_hydraulic.fvcatchbc</code> and</p></li>
 <li><p>Called automatically in <code>Model_004.tcc</code></p></li>
 </ul>
-<div class="callout callout-style-default callout-note no-icon callout-titled" title="TUFLOW FV only configuration: preserve catchment inflows">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2501,7 +2776,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode tuflow code-with-copy"><code class="sourceCode tuflowblocks"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">! ________________________________________________________</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="co">! GLOBAL SETTINGS</span></span>
@@ -2538,6 +2813,20 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
 <p><img src="images/WQFooter.jpg" class="img-fluid" style="width:100.0%"></p>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="1" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-Drapper2022" class="csl-entry" role="listitem">
+Drapper, D., Olive, K., McAlister, T., Coleman, R., &amp; Lampard, J.-L. (2022). A Review of Pollutant Concentrations in Urban Stormwater Across Eastern Australia, After 20 Years. <em>Frontiers in Environmental Chemistry</em>, <em>3</em>(853764). <a href="https://doi.org/10.3389/fenvc.2022.853764">https://doi.org/10.3389/fenvc.2022.853764</a>
+</div>
+<div id="ref-Duncan1999" class="csl-entry" role="listitem">
+Duncan, H. (1999). <em>Urban Stormwater Quality: A Statistical Overview</em> (99/3). Cooperative Research Centre for Catchment Hydrology.
+</div>
+<div id="ref-Egodawatta2006" class="csl-entry" role="listitem">
+Egodawatta, P., &amp; Goonetilleke, A. (2006). Characteristics of Pollutants Built-up on Residential Road Surfaces. In M. Piasecki (Ed.), <em>Proceedings of the 7th international conference on hydroscience and engineering (ICHE 2006)</em> (pp. 1–10). Drexel University.
+</div>
+<div id="ref-Miguntanna2010" class="csl-entry" role="listitem">
+Miguntanna, N., Goonetilleke, A., Egodawatta, P., &amp; Kokot, S. (2010). Understanding Nutrient Build-up on Urban Road Surfaces. <em>Journal of Environmental Sciences</em>, <em>22</em>(6), 806–812. <a href="https://doi.org/10.1016/S1001-0742(09)60181-9">https://doi.org/10.1016/S1001-0742(09)60181-9</a>
+</div>
+</div>
 </section>
 </section>
 </section>
@@ -3005,15 +3294,50 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -3088,11 +3412,30 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -3106,10 +3449,72 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
             if (link.getAttribute("rel") === null) {
               link.setAttribute("rel", "noopener");
             }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
             // default icon
             link.classList.add("external");
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -3123,6 +3528,7 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -3285,44 +3691,54 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -3421,7 +3837,10 @@ Figure&nbsp;4.5: TUFLOW CATCH bc_dbase file example
     }
   });
   </script>
-<nav class="page-navigation column-body">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation column-body" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="./03-Process-Descriptions.html" class="pagination-link" aria-label="Process descriptions">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Process descriptions</span></span>
