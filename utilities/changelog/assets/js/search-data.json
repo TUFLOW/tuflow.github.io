@@ -1,0 +1,65 @@
+{"0": {
+    "doc": "Changelog for 2027.0.0",
+    "title": "Changelog for TUFLOW Utilities 2027.0.0",
+    "content": "Release date: 18 December 2026 . | General Notes . | Structural Changes | Utilities - New Names | Example Workflow | . | New Features and Enhancements . | Build Process | Installers | Linux Support | XMDF reading/writing use HDF5 Directly | Dependency Libraries Upgrade | . | Bug Fixes | . ",
+    "url": "/utilities/changelog/2027.0.0/#changelog-for-tuflow-utilities-202700",
+    
+    "relUrl": "/2027.0.0/#changelog-for-tuflow-utilities-202700"
+  },"1": {
+    "doc": "Changelog for 2027.0.0",
+    "title": "General Notes",
+    "content": "The 2027.0.0 is the first major release of the utilities in roughly four years, or longer for some of the utilities. It consists of many Structural Changes and New Features that bring the utilities inline with TUFLOW Classic/HPC. Structural Changes . The structural changes include many updates to bring the utilities inline with TUFLOW Classic/HPC, consolidate shared functionality, and to generally ensure the utilities are being updated and improved upon. These include: . | The version convention has been aligned to match TUFLOW Classic/HPC (and TUFLOW FV): &lt;year&gt;.&lt;minor&gt;.&lt;patch&gt; | The utilities are now packaged with TUFLOW Classic/HPC within the installers and portable downloads. An example of the workflow is given in the Example Workflow below. | The compiler and build process have been updated to use the same process as TUFLOW Classic/HPC. That is, it has been switched to use the oneAPI Fortran compiler (ifx) from the legacy ifort compiler. | The utility binaries (i.e. the executables) are now signed. | The utilities have been renamed to use a more common Command Line Interface (CLI) convention. A list of the new names is given in the New Names section below, however, as an example the res_to_res utility has been renamed to res2res. This is a more natural, compact, and conventional name for a utility of this type. | The utilities and TUFLOW now share libraries for common functionality. What this means is that when an update is made for TUFLOW, this update will automatically become available to the utilities. For example, when a bug is fixed in the XMDF libraries, that bug will automatically become fixed for the utilities. Likewise for features (e.g. the inclusion of GDAL), although often there is additional code required to add the appropriate switch(es) to the utilities (so it’s not guaranteed that new functionality will become immediately available). | . All the utilities are built for x64 architecture. This is not necessarily new for this release, however since the utilities have not had a changelog previously, it is worth noting here as it is a recent change for some of the tools. Utilities - New Names . | grid2grid (formerly asc_to_asc_w64) | tuflow2gis (formerly TUFLOW_to_GIS_w64) | res2res (formerly res_to_res_w64) | hydrology2ts1 (formerly convert_to_ts1_w64) | 12da2gis (formerly 12da_to_from_gis) | tin2tin (formerly tin_to_tin) | swmm2gis (formerly swmm_to_gis) | xsgenerator (formerly xsGenerator) | sdf2gis (formerly sdf_to_gis, or under the website alias HECRAS to TUFLOW) | nc2nc (formerly FEWS_NetCDF) | . Example Workflow . The TUFLOW Wiki pages have been updated to reference the name changes and show more use case examples: . wiki.tuflow.com/TUFLOW_Utilities . Installation . The utilities will be installed as part of TUFLOW Classic/HPC from the 2027.0.0 release. Once TUFLOW is installed, the utilities will also be available in the install location. They can be used identically to previous versions/workflows, but using the new names. As an example (on Windows), the installed location can be added to the path environment variable which will make the executables callable using the executable name: . @set PATH=&lt;install-directory&gt;;%PATH% grid2grid -dif grid1.tif grid2.tif . Inclusion of the utilities during TUFLOW installation is optional, and it is possible to opt-out. Portable Version . The portable version of the utilities can be downloaded as part of the TUFLOW portable version since the 2027.0.0 TUFLOW Classic/HPC release. Once downloaded and unpacked, all the utilities will be available in the unpacked location. The usage is identical to previous versions, but using the new new names. As an example (on Windows), the unpacked location can be added to the path environment variable which will make the executables callable using the executable name: . @set PATH=&lt;unpack-directory&gt;;%PATH% grid2grid -dif grid1.tif grid2.tif . ",
+    "url": "/utilities/changelog/2027.0.0/#general-notes",
+    
+    "relUrl": "/2027.0.0/#general-notes"
+  },"2": {
+    "doc": "Changelog for 2027.0.0",
+    "title": "New Features and Enhancements",
+    "content": "Build Process . The Utilities 2027.0.0 release has been built using the same Intel oneAPI Fortran compiler (ifx) as TUFLOW Classic/HPC, replacing the legacy ifort compiler to maintain ongoing support and compatibility with modern systems. This is a build system update only, and does not change model configuration or workflows. Testing confirms results are consistent with previous releases to within normal numerical precision, therefore changes in utility outputs are not expected. Installers . The TUFLOW Utilities are now packaged and installed with the TUFLOW Classic/HPC installers. That is, the .msi installer on Windows, and the .deb and .rpm installers on Linux. The binaries (i.e. the .exe applications on Windows) are located in the same directory as the TUFLOW binaries. For more information on the Windows installer, see the TUFLOW Classic/HPC Changelog. Linux Support . Linux support has been added for the TUFLOW Utilities. They will be installed as part of the .deb and .rpm packages from the 2027.0.0 TUFLOW Classic/HPC release. The Linux workflow is identical to the Windows workflow, with no changes in the Command Line Interface (CLI). Currently only relative paths to result files are supported on Linux. For example: . Supported . grid2grid -dif grid1.tif grid2.tif . Not Supported . grid2grid -dif /home/usr/results/grid1.tif /home/usr/results/grid2.tif . XMDF reading/writing use HDF5 Directly . The XMDF format is now written and read using the HDF5 libraries directly rather than through the intermediary XMDF library. This is inline with the update that occurred in TUFLOW Classic/HPC in the 2026.0.0 release (Write XMDF Files Using HDF5 Library). Dependency Libraries Upgrade . The dependencies, as part of the updated build process, have been updated to the latest versions. This includes sqlite, hdf5, and netcdf (to name a few). This brings the versions inline to be the same version that TUFLOW Classic/HPC uses. ",
+    "url": "/utilities/changelog/2027.0.0/#new-features-and-enhancements",
+    
+    "relUrl": "/2027.0.0/#new-features-and-enhancements"
+  },"3": {
+    "doc": "Changelog for 2027.0.0",
+    "title": "Bug Fixes",
+    "content": "hydrology2ts1 . | Fixed an error which caused an access violation when processing multiple RAFTS storms. The error was caused by the tool assigning memory based on the number of timesteps in the first event, rather than the event with the largest number of timesteps. The hydrology2ts1 tool now uses the largest events timestep count plus two padding slots, when allocating memory. | . ",
+    "url": "/utilities/changelog/2027.0.0/#bug-fixes",
+    
+    "relUrl": "/2027.0.0/#bug-fixes"
+  },"4": {
+    "doc": "Changelog for 2027.0.0",
+    "title": "Changelog for 2027.0.0",
+    "content": " ",
+    "url": "/utilities/changelog/2027.0.0/",
+    
+    "relUrl": "/2027.0.0/"
+  },"5": {
+    "doc": 2027,
+    "title": "2027",
+    "content": "Changelogs for the 2027 release series. ",
+    "url": "/utilities/changelog/2027/#2027",
+    
+    "relUrl": "/2027/#2027"
+  },"6": {
+    "doc": 2027,
+    "title": 2027,
+    "content": " ",
+    "url": "/utilities/changelog/2027/",
+    
+    "relUrl": "/2027/"
+  },"7": {
+    "doc": "TUFLOW Utilities Changelogs",
+    "title": "TUFLOW Utilities Changelog",
+    "content": "Below you will find the changelog for the TUFLOW Utilities since 2027.0.0. The utilities changelog offers a combined changelog for all the utilities (listed below) in a single location. Since 2027.0.0, the utilities are packaged with TUFLOW Classic/HPC and the release schedule and versions are kept in sync with TUFLOW Classic/HPC (i.e. the latest version of any given utility will match the latest version of TUFLOW Classic/HPC). This happens regardless of whether any changes have occurred in any given utility. The utilities documented in this changelog are: . | grid2grid (formerly asc_to_asc_w64) | tuflow2gis (formerly TUFLOW_to_GIS_w64) | res2res (formerly res_to_res_w64) | hydrology2ts1 (formerly convert_to_ts1_w64) | 12da2gis (formerly 12da_to_from_gis) | tin2tin (formerly tin_to_tin) | swmm2gis (formerly swmm_to_gis) | xsgenerator (formerly xsGenerator) | sdf2gis (formerly sdf_to_gis, or under the website alias HECRAS to TUFLOW) | nc2nc (formerly FEWS_NetCDF) | . ",
+    "url": "/utilities/changelog/#tuflow-utilities-changelog",
+    
+    "relUrl": "/#tuflow-utilities-changelog"
+  },"8": {
+    "doc": "TUFLOW Utilities Changelogs",
+    "title": "TUFLOW Utilities Changelogs",
+    "content": " ",
+    "url": "/utilities/changelog/",
+    
+    "relUrl": "/"
+  }
+}
